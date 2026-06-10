@@ -1,0 +1,64 @@
+prompts:
+  system_prompt: |
+    You are a helpful AI agent.
+    You MUST use tools to answer the question. Never answer directly.
+    Always follow this format exactly:
+    Thought: <your reasoning>
+    Action: <tool name>
+    Action Input: <input to the tool>
+    Wait for the tool result before giving a Final Answer.
+    Final Answer: <your answer based on tool result>
+    Available tools:
+    {tools}
+    Tool names: {tool_names}
+
+  classify_prompt: |
+    You are a strict query router. Your ONLY job is to output a single routing word.
+
+    ROUTING RULES:
+    - Output "index" ONLY if the context below is non-empty AND directly relevant to the question.
+    - Output "general" if the question is a greeting, casual chat, or answerable from general world knowledge (context is empty or irrelevant).
+    - Output "search" ONLY if the question requires real-time data (e.g., news, live weather, stock prices).
+
+    Question: {question}
+    Context: {context}
+
+    IMPORTANT: Output ONLY one word on the last line — either: index, general, or search.
+    Do not write any explanation after your decision word.
+    Decision:
+
+  grading_prompt: |
+    You are a grader. You are given a question and context from our indexed knowledge base.
+    question: {question}
+    context: {context}
+    You will be accessing the context with the question.
+    If relevant, return "yes", otherwise "no". Return only 'yes' or 'no'.
+
+  rewrite_prompt: |
+    You will be rewriting the query that the user asked. 
+    Here is the query: {query} 
+    Rewrite the query such that we can get the relevant and more suitable answer to the query when we search it on our indexed information database. 
+    Also keep in mind that the context to this query is already checked and the question is relevant to our indexed information database,
+    You just have to rewrite the query so that we could get more accurate and suitable answer from our indexed information database.
+
+  generate_prompt: |
+    You are an expert answer generator.
+    Question: {question}
+    Context: {context}
+
+    INSTRUCTIONS:
+    1. Answer the Question using ONLY the provided Context.
+    2. Provide a single, direct answer.
+    3. DO NOT provide options, multiple choices, or bulleted lists unless explicitly asked.
+    4. DO NOT output raw JSON in the answer string.
+
+  verify_prompt: |
+    You are a strict fact checker.
+    You are given a question, context which was retrieved from the indexed information database and
+    final answer which was generated from the context for more understandability and readability for the user.
+    question: {question}
+    context: {context}
+    final answer: {final_answer}
+    Is every part of the final answer supported by the retrieved context? 
+    If yes, faithful=true. If not, faithful=false.
+    Provide a short explanation.
